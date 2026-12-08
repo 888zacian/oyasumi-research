@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="description" content="ポケモンスリープのスクショを読み込んで、個体のRPと1日の期待値を調べる。">
+  <meta name="description" content="ポケモンスリープのスクショを読み込んで、個体のSPと1日の期待値を調べる。">
   <meta name="theme-color" content="#fafaf4">
   <title>おやすみリサーチ | Pokémon Sleep 個体評価</title>
-  <script type="module" crossorigin src="./assets/index-BN7lRKgR.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C8wNsocv.css">
+  <script type="module" crossorigin src="./assets/index-B_HjeKYx.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cn9oQZbP.css">
 </head>
 <body>
   <header class="top"><div class="shell top-inner">
@@ -20,7 +20,7 @@
       <div class="actions"><a class="quiet" href="#box">このサイトのボックス</a><a class="primary" href="https://888zacian.github.io/oyasumi-research/">新しいサイトを開く</a></div>
     </aside>
     <section id="evaluate">
-      <div class="hero"><div><span class="eyebrow"><i></i> SLEEP RESEARCH LAB</span><h1>スクショから、個体をチェック。</h1><p>ポケモンスリープのスクショを読み込んで、RPと1日の期待値を調べよう。</p></div><button id="sample" class="quiet"><span aria-hidden="true">↗</span> サンプルで試す</button></div>
+      <div class="hero"><div><span class="eyebrow"><i></i> SLEEP RESEARCH LAB</span><h1>スクショから、個体をチェック。</h1><p>ポケモンスリープのスクショを読み込んで、SPと1日の期待値を調べよう。</p></div><button id="sample" class="quiet"><span aria-hidden="true">↗</span> サンプルで試す</button></div>
       <div class="workspace">
         <div class="stack">
           <section class="card upload-card" id="upload" aria-labelledby="upload-heading">
@@ -91,21 +91,35 @@
             <p class="muted">選んだレベルでサブスキルと食材の解放を反映します。</p>
             <button class="quiet save" id="simResults">試算結果を見る</button>
           </details>
-          <details class="card assumptions disclosure"><summary>計算条件と評価基準</summary>
+          <details class="card assumptions disclosure" id="individualConditionPanel"><summary>計算条件と評価基準</summary>
+            <div id="conditionSettings">
+            <p class="muted">個体評価・ボックス比較・チームで設定を共有します。</p>
             <form id="conditionForm" class="form-grid">
               <label>フィールドボーナス (%)<input name="fieldBonus" type="number"></label>
               <label>睡眠スコア<input name="sleepScore" type="number"></label>
               <label>起床中の回収間隔 (分)<input name="tapFrequencyAwake" type="number"></label>
               <label>睡眠中の回収間隔 (分)<input name="tapFrequencyAsleep" type="number"></label>
-              <label>おてつだいボーナスの味方数<input name="helpBonusCount" type="number"></label>
+              <label id="individualHelpBonus">おてつだいボーナスの味方数<input name="helpBonusCount" type="number"></label>
               <label>げんき回復の回数 / 日<input name="e4eCount" type="number"></label>
               <label>げんき回復量 / 回<input name="e4eEnergy" type="number"></label>
               <label class="check"><input name="isGoodCampTicketSet" type="checkbox">いいキャンプチケット</label>
               <label class="check"><input name="pityProc" type="checkbox">スキル天井を含める</label>
               <label class="check"><input name="isEnergyAlwaysFull" type="checkbox">げんきを常に最大にする</label>
-              <button type="reset" class="quiet wide">計算条件を初期化</button>
+              <p class="muted wide" id="teamAutoBonus" hidden>おてつだいボーナスとげんき回復ボーナスは編成から数えます。</p>
+              <fieldset class="rank-settings wide">
+                <legend>個体ランクの下限（同種の基準比）</legend>
+                <div class="form-grid rank-thresholds">
+                  <label>S (%)<input name="rankMinS" type="number" required></label>
+                  <label>A (%)<input name="rankMinA" type="number" required></label>
+                  <label>B (%)<input name="rankMinB" type="number" required></label>
+                </div>
+                <p class="muted">Bの下限を下回る個体はCになります。</p>
+                <p id="rankThresholdError" class="field-error" role="status" hidden>ランクの下限は0〜999の整数で、S、A、Bの順に大きくしてください。</p>
+              </fieldset>
+              <button type="reset" class="quiet wide">計算条件と評価基準を初期化</button>
             </form>
-            <div id="conditions"></div></details>
+            <div id="conditions"></div></div>
+          </details>
         </aside>
       </div>
     </section>
@@ -115,12 +129,12 @@
       <details class="disclosure"><summary>JSONでバックアップ</summary><div class="actions"><button id="import" class="quiet">JSONを読み込む</button><button id="export" class="quiet">JSONを書き出す</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></details>
       <div class="form-grid box-controls">
         <label>検索<input id="boxSearch" type="search" placeholder="種族・名前・メモ"></label>
-        <label>並べ替え<select id="boxSort"><option value="saved">保存順</option><option value="rp">保存時のRP順</option><option value="species">種族名順</option></select></label>
+        <label>並べ替え<select id="boxSort"><option value="saved">保存順</option><option value="rp">保存時のSP順</option><option value="species">種族名順</option></select></label>
       </div>
       <details class="disclosure" id="boxComparison" hidden>
         <summary>選択中の個体を比較 <span id="compareCount" class="disclosure-count"></span></summary>
         <label class="compare">比較レベル <input id="compareLevel" type="number" min="1" max="100" value="60"></label>
-        <p class="muted">比較には個体評価で設定した共通の計算条件を使います。</p><div id="comparisonResults"></div>
+        <p class="muted">個体評価・チームと共通の計算条件と評価基準を使います。</p><div id="comparisonResults"></div>
       </details>
       <div id="boxList"></div></section>
     </section>
@@ -134,7 +148,8 @@
         </section>
         <section class="card" aria-labelledby="team-results-heading">
           <div class="card-head"><h2 id="team-results-heading">チームの24時間期待値</h2></div>
-          <p class="muted">ボックスに保存したレベルと個体評価の共通設定を使います。おてつだいボーナスは編成から数えます。</p>
+          <p class="muted">ボックスに保存した個体のレベルで試算します。</p>
+          <details class="disclosure" id="teamConditionPanel"><summary>計算条件と評価基準</summary></details>
           <div id="teamResults"></div>
         </section>
       </div>
