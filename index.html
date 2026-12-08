@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="ポケモンスリープのスクショを読み込んで、個体のRPと1日の期待値を調べる。">
+  <meta name="theme-color" content="#fafaf4">
+  <title>おやすみリサーチ | Pokémon Sleep 個体評価</title>
+  <script type="module" crossorigin src="./assets/index-BN7lRKgR.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C8wNsocv.css">
+</head>
+<body>
+  <header class="top"><div class="shell top-inner">
+    <a class="brand" href="#evaluate"><span class="brand-icon">☾</span><span>おやすみリサーチ<small>POKÉMON SLEEP FAN TOOL</small></span></a>
+    <nav class="app-nav" aria-label="メニュー"><button data-tab="evaluate" aria-current="page">個体評価</button><button data-tab="box">ボックス <span id="boxCount">0</span></button><button data-tab="team">チーム</button></nav>
+  </div></header>
+  <main class="shell">
+    <aside id="siteMove" class="site-move" hidden>
+      <p>新しい公開先ができました。保存した個体を移すには、こちらでボックスのJSONを書き出して、新しいサイトで読み込みます。</p>
+      <div class="actions"><a class="quiet" href="#box">このサイトのボックス</a><a class="primary" href="https://888zacian.github.io/oyasumi-research/">新しいサイトを開く</a></div>
+    </aside>
+    <section id="evaluate">
+      <div class="hero"><div><span class="eyebrow"><i></i> SLEEP RESEARCH LAB</span><h1>スクショから、個体をチェック。</h1><p>ポケモンスリープのスクショを読み込んで、RPと1日の期待値を調べよう。</p></div><button id="sample" class="quiet"><span aria-hidden="true">↗</span> サンプルで試す</button></div>
+      <div class="workspace">
+        <div class="stack">
+          <section class="card upload-card" id="upload" aria-labelledby="upload-heading">
+            <div class="card-head"><div><span class="section-label">IMAGE INPUT</span><h2 id="upload-heading">スクショを読み込む</h2></div><span class="badge">画像は端末内で処理</span></div>
+            <div class="drop" id="drop">
+              <div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M12 16V4m-4 4 4-4 4 4M5 14v5h14v-5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <p class="drop-hint">画像をドロップ、または貼り付け</p>
+              <div class="upload-actions"><button class="primary" id="pick">画像を選ぶ</button>
+                <button class="quiet" id="paste">貼り付け</button></div>
+              <small>PNG・JPEG・WebP ／ 複数枚対応</small>
+            </div>
+            <input hidden id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+            <p id="ocrState" class="status" role="status"></p>
+            <button id="clearImages" class="quiet reset-action" hidden>画像をすべてクリア</button>
+            <div class="quick-links"><button class="quiet" id="editProfile">手入力・補正</button><button class="quiet" id="showResults">評価結果へ</button></div>
+            <details id="images" class="images disclosure" hidden>
+              <summary>画像プレビュー・再認識 <span id="imageCount" class="disclosure-count"></span></summary>
+              <div id="thumbnails" class="thumbnails"></div>
+              <div class="actions"><button id="retry" class="quiet">この画像を再認識</button><button id="cropMode" class="quiet" aria-pressed="false" aria-controls="preview">範囲を選ぶ</button><button id="resetCrop" class="quiet">範囲を解除</button></div>
+              <p id="cropHint" class="muted" hidden>画像上をドラッグして認識範囲を指定してください。</p>
+              <div id="preview" class="preview"><img id="photo" alt="読み込んだスクリーンショット"><div id="overlays"></div></div>
+              <label class="ocr-mode">認識用の前処理
+                <select id="ocrMode"><option value="gray">グレースケール</option><option value="binary">二値化（白黒）</option></select>
+              </label>
+              <details class="disclosure"><summary>OCRの読み取りテキスト</summary><pre id="raw"></pre></details>
+            </details>
+            <details id="debugPanel" class="disclosure" hidden><summary>実機デバッグログ</summary>
+              <p>この画面とブラウザで発生した直近のエラーを表示します。</p>
+              <pre id="debugLog"></pre>
+            </details>
+          </section>
+          <section class="card form-card" aria-labelledby="form-heading">
+            <div class="card-head"><div><span class="section-label">POKÉMON PROFILE</span><h2 id="form-heading" tabindex="-1">個体の情報</h2></div></div>
+            <p class="muted form-note">画像から反映した項目は黄緑色で表示されます。内容を確認して修正できます。</p>
+            <button id="reset" class="quiet reset-action">入力をリセット</button>
+            <form id="profile" autocomplete="off">
+              <div class="form-grid main-fields">
+                <div class="wide species-fields"><label for="species">ポケモンの種族</label><input id="speciesSearch" type="search" placeholder="種族名を検索" aria-label="種族名を検索"><select name="species" id="species"></select></div>
+                <label>現在のレベル<input name="level" type="number" min="1" max="100" required></label>
+                <label>せいかく<select name="nature"></select></label>
+                <label>メインスキルLv<input name="skillLevel" type="number" min="1" max="8" aria-describedby="skillLevelNote" required><small id="skillLevelNote" class="muted">ゲーム画面のLv</small></label>
+                <label>おやすみリボン<select name="ribbon"><option value="0">なし</option><option value="1">200時間</option><option value="2">500時間</option><option value="3">1,000時間</option><option value="4">2,000時間</option></select></label>
+                <label class="wide" id="versatileField" hidden>へんしん先のスキル<select name="versatile"></select></label>
+                <label class="check wide"><input name="mint" type="checkbox">ミントでせいかく補正を無効にする</label>
+              </div>
+              <details class="disclosure"><summary>食材構成 <span id="ingredientCount" class="disclosure-count"></span></summary><div class="form-grid thirds" id="ingredientFields"></div></details>
+              <details class="disclosure"><summary>サブスキル <span id="subCount" class="disclosure-count"></span></summary><div class="form-grid sub-fields" id="subFields"></div></details>
+            </form>
+            <button class="primary save" id="formResults">評価結果を見る</button>
+          </section>
+        </div>
+        <aside class="stack results-col">
+          <section class="card result-card" aria-labelledby="result-heading">
+            <div class="card-head"><div><span class="section-label">ANALYSIS</span><h2 id="result-heading" tabindex="-1">評価結果</h2></div><span class="live"><i></i> 自動計算</span></div>
+            <div id="results"></div>
+            <details class="disclosure" id="yieldDetails" hidden><summary>24時間の期待値の内訳</summary><div id="yieldResults"></div></details>
+            <details class="disclosure" id="ratingDetails" hidden><summary>同種での評価・試算条件</summary><div id="ratingResults"></div></details>
+            <details class="disclosure" id="boxMeta"><summary>保存時の名前・メモ</summary><div class="form-grid box-meta">
+              <label>ボックスでの名前<input id="boxName" maxlength="60"></label><label>メモ<input id="boxNote" maxlength="240"></label>
+            </div></details>
+            <button class="primary save" id="save" disabled>＋ ボックスに保存</button>
+            <button class="quiet save" id="saveCopy" hidden>別個体としてコピーを保存</button>
+          </section>
+          <details class="card simulation disclosure">
+            <summary>レベルシミュレーション</summary>
+            <div id="levels" class="levels"></div>
+            <label class="sim-custom">任意のレベル <input id="customLevel" type="number" min="1" max="100" placeholder="現在"></label>
+            <p class="muted">選んだレベルでサブスキルと食材の解放を反映します。</p>
+            <button class="quiet save" id="simResults">試算結果を見る</button>
+          </details>
+          <details class="card assumptions disclosure"><summary>計算条件と評価基準</summary>
+            <form id="conditionForm" class="form-grid">
+              <label>フィールドボーナス (%)<input name="fieldBonus" type="number"></label>
+              <label>睡眠スコア<input name="sleepScore" type="number"></label>
+              <label>起床中の回収間隔 (分)<input name="tapFrequencyAwake" type="number"></label>
+              <label>睡眠中の回収間隔 (分)<input name="tapFrequencyAsleep" type="number"></label>
+              <label>おてつだいボーナスの味方数<input name="helpBonusCount" type="number"></label>
+              <label>げんき回復の回数 / 日<input name="e4eCount" type="number"></label>
+              <label>げんき回復量 / 回<input name="e4eEnergy" type="number"></label>
+              <label class="check"><input name="isGoodCampTicketSet" type="checkbox">いいキャンプチケット</label>
+              <label class="check"><input name="pityProc" type="checkbox">スキル天井を含める</label>
+              <label class="check"><input name="isEnergyAlwaysFull" type="checkbox">げんきを常に最大にする</label>
+              <button type="reset" class="quiet wide">計算条件を初期化</button>
+            </form>
+            <div id="conditions"></div></details>
+        </aside>
+      </div>
+    </section>
+    <section id="box" hidden>
+      <div class="hero"><div><span class="eyebrow"><i></i> SAVED POKÉMON</span><h1>ボックス</h1><p>保存した個体を同じレベルで比較できます。</p></div></div>
+      <section class="card box-card"><div class="card-head"><div><span class="section-label">COLLECTION</span><h2>保存した個体</h2></div></div>
+      <details class="disclosure"><summary>JSONでバックアップ</summary><div class="actions"><button id="import" class="quiet">JSONを読み込む</button><button id="export" class="quiet">JSONを書き出す</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></details>
+      <div class="form-grid box-controls">
+        <label>検索<input id="boxSearch" type="search" placeholder="種族・名前・メモ"></label>
+        <label>並べ替え<select id="boxSort"><option value="saved">保存順</option><option value="rp">保存時のRP順</option><option value="species">種族名順</option></select></label>
+      </div>
+      <details class="disclosure" id="boxComparison" hidden>
+        <summary>選択中の個体を比較 <span id="compareCount" class="disclosure-count"></span></summary>
+        <label class="compare">比較レベル <input id="compareLevel" type="number" min="1" max="100" value="60"></label>
+        <p class="muted">比較には個体評価で設定した共通の計算条件を使います。</p><div id="comparisonResults"></div>
+      </details>
+      <div id="boxList"></div></section>
+    </section>
+    <section id="team" hidden>
+      <div class="hero"><div><h1>チーム</h1><p>ボックスの個体を最大5匹編成して、24時間の期待値を試算します。</p></div><a class="quiet" href="#box">ボックスを開く</a></div>
+      <div class="team-layout">
+        <section class="card" aria-labelledby="team-members-heading">
+          <div class="card-head"><h2 id="team-members-heading">編成</h2><span class="badge" id="teamCount" role="status">0 / 5匹</span></div>
+          <div id="teamSlots" class="team-slots"></div>
+          <p id="teamEmptyBox" class="muted" hidden>個体評価からポケモンをボックスに保存すると、ここで選べます。</p>
+        </section>
+        <section class="card" aria-labelledby="team-results-heading">
+          <div class="card-head"><h2 id="team-results-heading">チームの24時間期待値</h2></div>
+          <p class="muted">ボックスに保存したレベルと個体評価の共通設定を使います。おてつだいボーナスは編成から数えます。</p>
+          <div id="teamResults"></div>
+        </section>
+      </div>
+    </section>
+    <p id="notice" role="status" aria-live="polite" class="toast" hidden></p>
+  </main>
+  <footer class="shell"><span>おやすみリサーチ · 非公式ファンツール</span><a href="https://nitoyon.github.io/pokesleep-tool/iv/index.ja.html">計算モデルの出典 ↗</a></footer>
+</body>
+</html>
