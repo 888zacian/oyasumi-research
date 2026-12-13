@@ -6,8 +6,8 @@
   <meta name="description" content="ポケモンスリープのスクショを読み込んで、個体のSPと1日の期待値を調べる。">
   <meta name="theme-color" content="#fafaf4">
   <title>おやすみリサーチ | Pokémon Sleep 個体評価</title>
-  <script type="module" crossorigin src="./assets/index-B_HjeKYx.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Cn9oQZbP.css">
+  <script type="module" crossorigin src="./assets/index-BZ32uaxW.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-MFY2sG4D.css">
 </head>
 <body>
   <header class="top"><div class="shell top-inner">
@@ -34,6 +34,11 @@
             </div>
             <input hidden id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple>
             <p id="ocrState" class="status" role="status"></p>
+            <section id="imageReview" class="review-panel" aria-labelledby="imageReviewHeading" hidden>
+              <h3 id="imageReviewHeading" tabindex="-1">画像の組み合わせを確認</h3>
+              <p class="muted">同じ個体の画像を選んでください。SPは照合に使う候補を選べます。</p>
+              <div id="imageChoices"></div>
+            </section>
             <button id="clearImages" class="quiet reset-action" hidden>画像をすべてクリア</button>
             <div class="quick-links"><button class="quiet" id="editProfile">手入力・補正</button><button class="quiet" id="showResults">評価結果へ</button></div>
             <details id="images" class="images disclosure" hidden>
@@ -76,6 +81,12 @@
           <section class="card result-card" aria-labelledby="result-heading">
             <div class="card-head"><div><span class="section-label">ANALYSIS</span><h2 id="result-heading" tabindex="-1">評価結果</h2></div><span class="live"><i></i> 自動計算</span></div>
             <div id="results"></div>
+            <section id="saveReview" class="review-panel" aria-labelledby="saveReviewHeading" hidden>
+              <h3 id="saveReviewHeading" tabindex="-1">保存前の確認</h3>
+              <p class="muted" id="reviewSP" hidden></p>
+              <ul class="review-fields" id="reviewFields"></ul>
+              <label class="check" id="reviewConfirmLabel" hidden><input id="reviewConfirm" type="checkbox">未確認の項目を含めて保存する</label>
+            </section>
             <details class="disclosure" id="yieldDetails" hidden><summary>24時間の期待値の内訳</summary><div id="yieldResults"></div></details>
             <details class="disclosure" id="ratingDetails" hidden><summary>同種での評価・試算条件</summary><div id="ratingResults"></div></details>
             <details class="disclosure" id="boxMeta"><summary>保存時の名前・メモ</summary><div class="form-grid box-meta">
@@ -153,6 +164,22 @@
           <div id="teamResults"></div>
         </section>
       </div>
+      <section class="card saved-teams" aria-labelledby="savedTeamsHeading">
+        <div class="card-head"><h2 id="savedTeamsHeading">保存したチームを比較</h2></div>
+        <form id="saveTeamForm" class="team-save-form">
+          <label>チーム名<input id="savedTeamName" maxlength="60" required></label>
+          <button id="saveTeamPreset" type="submit" class="primary">編成と条件を保存</button>
+        </form>
+        <div id="savedTeamList"></div>
+        <div id="teamCompareControls" hidden>
+          <div class="form-grid">
+            <label>基準のチーム<select id="teamCompareA"></select></label>
+            <label>比較するチーム<select id="teamCompareB"></select></label>
+          </div>
+          <label class="check"><input id="teamSameConditions" type="checkbox" checked>基準チームの計算条件でそろえる</label>
+        </div>
+        <div id="teamCompareResults"></div>
+      </section>
     </section>
     <p id="notice" role="status" aria-live="polite" class="toast" hidden></p>
   </main>
